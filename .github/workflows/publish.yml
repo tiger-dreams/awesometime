@@ -3,7 +3,8 @@ name: Publish to npm
 on:
   push:
     tags:
-      - 'v*'
+      # The GitHub Action's moving v1 tag is not an npm release.
+      - 'v[0-9]+.[0-9]+.[0-9]+'
   workflow_dispatch: {}
 
 permissions:
@@ -20,6 +21,20 @@ jobs:
         with:
           node-version: '22'
           registry-url: 'https://registry.npmjs.org'
+
+      - name: Verify release tag matches package version
+        shell: bash
+        run: |
+          version_pattern='(0|[1-9][0-9]*)'
+          if [[ ! "$GITHUB_REF" =~ ^refs/tags/v${version_pattern}\.${version_pattern}\.${version_pattern}$ ]]; then
+            echo '::error::Publish from a stable version tag (vMAJOR.MINOR.PATCH).'
+            exit 1
+          fi
+          version=$(node -p "require('./package.json').version")
+          if [[ "$GITHUB_REF" != "refs/tags/v$version" ]]; then
+            echo '::error::The release tag must match the version in package.json.'
+            exit 1
+          fi
 
       - name: Ensure npm supports trusted publishing (OIDC)
         run: npm install -g npm@latest
