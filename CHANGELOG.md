@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and this project adheres to
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.4.0] - 2026-12-10
 
 ### Fixed
 
@@ -20,10 +20,9 @@ All notable changes to this project are documented here. The format follows
   every other renderer.
 - TypeScript type declarations (`lib/index.d.ts`).
 
-### Changed
+### Web
 
-- CI now tests Node 18, 20, 22, and 24 (the Action runs on node24 and the
-  publish workflow on Node 22; both were previously untested).
+- The hosted landing page now has an interactive builder with presets, previews, and copyable Markdown, HTML, and image URLs. The builder is not part of the npm package.
 
 ## [0.3.0] - 2026-09-18
 
