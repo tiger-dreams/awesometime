@@ -114,12 +114,290 @@
     color: var(--dim);
     margin-top: 6px;
   }
+
+  /* builder */
+  [hidden] { display: none !important; }
+  .builder {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    margin: 0 0 8px;
+  }
+  .builder h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .builder h3 { font-size: 1rem; margin: 20px 0 8px; }
+  .builder fieldset {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px 16px;
+    margin: 16px 0 0;
+  }
+  .builder legend { font-size: 13px; color: var(--dim); padding: 0 6px; }
+  .builder-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px 16px;
+    margin: 16px 0;
+  }
+  .field label {
+    display: block;
+    font-size: 13px;
+    color: var(--dim);
+    margin-bottom: 4px;
+  }
+  .field input,
+  .field select {
+    width: 100%;
+    box-sizing: border-box;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font: inherit;
+    font-size: 14px;
+  }
+  .field input.mono { font-family: var(--mono); }
+  .field input:focus,
+  .field select:focus,
+  .builder button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .field.checkbox label {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    color: var(--text);
+    margin: 24px 0 0;
+    cursor: pointer;
+  }
+  .field.checkbox input { width: auto; }
+  .hint { color: var(--dim); font-size: 13px; margin: 4px 0 0; }
+  .hint.warn { color: #fca5a5; }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; }
+  .builder button {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 12px;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .builder button:hover { border-color: var(--accent); }
+  .builder button:disabled { opacity: 0.6; cursor: default; }
+  .builder-url {
+    display: block;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--accent2);
+    overflow-wrap: anywhere;
+  }
+  .output {
+    display: grid;
+    grid-template-columns: 88px 1fr auto;
+    gap: 8px;
+    align-items: center;
+    margin: 8px 0;
+  }
+  .output > span { font-size: 13px; color: var(--dim); }
+  .output code {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--accent2);
+    overflow-x: auto;
+    white-space: nowrap;
+  }
 </style>
 </head>
 <body>
 <main>
   <h1>awesometime</h1>
   <p class="tagline">Pretty, dynamic SVG badges for your GitHub README — year progress, doomsday-style countdowns, and a library to build your own.</p>
+
+  <section class="builder" id="builder" aria-labelledby="builder-heading">
+    <h2 id="builder-heading">Build your badge</h2>
+    <p class="hint">Pick the options, watch the live preview, then copy the snippet. No account, no build step — the preview is the hosted API.</p>
+
+    <div class="presets" role="group" aria-label="Presets">
+      <button type="button" data-preset="year">Year Progress</button>
+      <button type="button" data-preset="christmas">Christmas countdown</button>
+      <button type="button" data-preset="newyear">New Year KST countdown</button>
+      <button type="button" data-preset="dayssince">Days Since</button>
+      <button type="button" data-action="reset">Reset</button>
+    </div>
+
+    <div class="builder-grid">
+      <div class="field">
+        <label for="b-type">Type</label>
+        <select id="b-type">
+          <option value="year-progress" selected>Year progress</option>
+          <option value="countdown">Countdown</option>
+          <option value="dayssince">Days since</option>
+        </select>
+      </div>
+      <div class="field" id="f-period">
+        <label for="b-period">Period</label>
+        <select id="b-period">
+          <option value="day">Day</option>
+          <option value="week">Week</option>
+          <option value="month">Month</option>
+          <option value="quarter">Quarter</option>
+          <option value="year" selected>Year</option>
+        </select>
+      </div>
+      <div class="field" id="f-year">
+        <label for="b-year">Year</label>
+        <input id="b-year" type="number" min="1" max="9999" step="1" inputmode="numeric" placeholder="current year">
+      </div>
+      <div class="field" id="f-date" hidden>
+        <label for="b-date">Date</label>
+        <input id="b-date" type="date">
+        <p class="hint warn" id="date-hint" hidden></p>
+      </div>
+      <div class="field">
+        <label for="b-label">Label</label>
+        <input id="b-label" type="text" placeholder="e.g. Christmas" maxlength="120">
+      </div>
+      <div class="field" id="f-style">
+        <label for="b-style">Style</label>
+        <select id="b-style">
+          <option value="terminal" selected>Terminal</option>
+          <option value="gradient">Gradient</option>
+          <option value="minimal">Minimal</option>
+          <option value="badge">Badge (countdown only)</option>
+        </select>
+        <p class="hint" id="style-hint" hidden>Only “Badge” changes the countdown layout — terminal, gradient, and minimal all render the same countdown card.</p>
+      </div>
+      <div class="field" id="f-theme">
+        <label for="b-theme">Theme</label>
+        <select id="b-theme">
+          <option value="dark" selected>Dark</option>
+          <option value="light">Light</option>
+          <option value="auto">Auto (follows viewer)</option>
+          <option value="tokyonight">tokyonight</option>
+          <option value="dracula">dracula</option>
+          <option value="nord">nord</option>
+          <option value="gruvbox">gruvbox</option>
+          <option value="onedark">onedark</option>
+          <option value="monokai">monokai</option>
+          <option value="cobalt">cobalt</option>
+          <option value="synthwave">synthwave</option>
+          <option value="solarized-dark">solarized-dark</option>
+          <option value="github-dark">github-dark</option>
+          <option value="radical">radical</option>
+          <option value="ayu-dark">ayu-dark</option>
+        </select>
+      </div>
+      <div class="field" id="f-locale">
+        <label for="b-locale">Language</label>
+        <select id="b-locale">
+          <option value="en" selected>English (en)</option>
+          <option value="ko">한국어 (ko)</option>
+          <option value="zh">中文 (zh)</option>
+          <option value="ja">日本語 (ja)</option>
+          <option value="es">Español (es)</option>
+          <option value="pt">Português (pt)</option>
+        </select>
+      </div>
+      <div class="field" id="f-tz" hidden>
+        <label for="b-tz">Time zone</label>
+        <input id="b-tz" type="text" list="tz-list" placeholder="UTC" autocomplete="off" spellcheck="false">
+        <datalist id="tz-list">
+          <option value="UTC"></option>
+          <option value="Asia/Seoul"></option>
+          <option value="Asia/Tokyo"></option>
+          <option value="Europe/London"></option>
+          <option value="Europe/Paris"></option>
+          <option value="America/New_York"></option>
+          <option value="America/Los_Angeles"></option>
+          <option value="Australia/Sydney"></option>
+        </datalist>
+        <p class="hint warn" id="tz-hint" hidden></p>
+      </div>
+      <div class="field">
+        <label for="b-font">Font</label>
+        <select id="b-font">
+          <option value="mono" selected>Mono</option>
+          <option value="jetbrains">JetBrains Mono</option>
+          <option value="fira">Fira Code</option>
+          <option value="ibm">IBM Plex Mono</option>
+          <option value="cascadia">Cascadia Code</option>
+          <option value="space">Space Mono</option>
+        </select>
+      </div>
+      <div class="field checkbox" id="f-motion" hidden>
+        <label for="b-motion"><input id="b-motion" type="checkbox"> Reduce motion (static seconds)</label>
+      </div>
+    </div>
+
+    <fieldset>
+      <legend>Colors — hex, no “#”</legend>
+      <div class="builder-grid">
+        <div class="field">
+          <label for="b-color">Accent (color)</label>
+          <input id="b-color" class="mono" type="text" maxlength="6" placeholder="theme default" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="b-accent2">Accent 2</label>
+          <input id="b-accent2" class="mono" type="text" maxlength="6" placeholder="theme default" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="b-bg">Background</label>
+          <input id="b-bg" class="mono" type="text" maxlength="6" placeholder="theme default" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="b-border">Border</label>
+          <input id="b-border" class="mono" type="text" maxlength="6" placeholder="theme default" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="b-text">Text</label>
+          <input id="b-text" class="mono" type="text" maxlength="6" placeholder="theme default" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="b-dim">Muted text</label>
+          <input id="b-dim" class="mono" type="text" maxlength="6" placeholder="theme default" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="b-barBg">Bar background</label>
+          <input id="b-barBg" class="mono" type="text" maxlength="6" placeholder="theme default" autocomplete="off" spellcheck="false">
+        </div>
+      </div>
+      <p class="hint">“Days since” only uses accent (color) and background — the other overrides are ignored for that sign.</p>
+    </fieldset>
+
+    <h3>Live preview</h3>
+    <img id="builder-preview" class="badge" src="https://awesometime.vercel.app/api" alt="Year Progress">
+    <code class="builder-url" id="builder-url">https://awesometime.vercel.app/api</code>
+
+    <h3>Copy</h3>
+    <div class="output">
+      <span id="out-md-label">Markdown</span>
+      <code id="out-markdown" aria-labelledby="out-md-label"></code>
+      <button type="button" data-copy="markdown">Copy</button>
+    </div>
+    <div class="output">
+      <span id="out-html-label">HTML</span>
+      <code id="out-html" aria-labelledby="out-html-label"></code>
+      <button type="button" data-copy="html">Copy</button>
+    </div>
+    <div class="output">
+      <span id="out-url-label">URL</span>
+      <code id="out-url" aria-labelledby="out-url-label"></code>
+      <button type="button" data-copy="url">Copy</button>
+    </div>
+    <p class="hint" role="status" id="copy-status"></p>
+  </section>
 
   <h2>Year progress — drop this in your README</h2>
   <img class="badge" src="/api" alt="Year progress badge">
@@ -198,6 +476,228 @@
     }
     tick();
     setInterval(tick, 1000);
+  })();
+</script>
+<script>
+  // Interactive badge builder. Vanilla JS, no dependencies, no build step.
+  // buildBadgeUrl(state) is pure (no DOM) so it can be tested on its own;
+  // it is also exposed as window.awesometimeBuilder.buildBadgeUrl.
+  (function () {
+    var API_BASE = 'https://awesometime.vercel.app/api';
+
+    var PRESETS = {
+      year: { type: 'year-progress', period: 'year', year: '', date: '', label: '', style: 'terminal', theme: 'dark', locale: 'en', tz: '', font: 'mono', color: '', accent2: '', bg: '', border: '', text: '', dim: '', barBg: '', motionReduce: false },
+      christmas: { type: 'countdown', period: 'year', year: '', date: '2026-12-25', label: 'Christmas', style: 'terminal', theme: 'dark', locale: 'en', tz: '', font: 'mono', color: '', accent2: '', bg: '', border: '', text: '', dim: '', barBg: '', motionReduce: false },
+      newyear: { type: 'countdown', period: 'year', year: '', date: '2027-01-01', label: 'New Year KST', style: 'terminal', theme: 'dark', locale: 'en', tz: 'Asia/Seoul', font: 'mono', color: '', accent2: '', bg: '', border: '', text: '', dim: '', barBg: '', motionReduce: false },
+      dayssince: { type: 'dayssince', period: 'year', year: '', date: '2026-08-01', label: 'Last Incident', style: 'terminal', theme: 'dark', locale: 'en', tz: '', font: 'mono', color: '', accent2: '', bg: '', border: '', text: '', dim: '', barBg: '', motionReduce: false },
+    };
+
+    function isHex(v) { return /^[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/.test(v); }
+
+    // Build the badge URL from a plain state object. Defaults are omitted
+    // (type=year-progress, period=year, style=terminal, theme=dark,
+    // locale=en, font=mono) and params the renderer ignores for the chosen
+    // type/style are left out, so the copied URL stays short and honest.
+    function buildBadgeUrl(s) {
+      var pairs = [];
+      var type = s.type === 'countdown' || s.type === 'dayssince' ? s.type : 'year-progress';
+      if (type !== 'year-progress') pairs.push(['type', type]);
+      if (type === 'year-progress') {
+        if (s.period && s.period !== 'year') pairs.push(['period', s.period]);
+        if (!s.period || s.period === 'year') {
+          var y = parseInt(s.year, 10);
+          if (y > 0 && y !== new Date().getUTCFullYear()) pairs.push(['year', String(y)]);
+        }
+      } else {
+        if (s.date) pairs.push(['date', s.date]);
+        if (s.tz) pairs.push(['tz', s.tz]);
+      }
+      if (s.label) pairs.push(['label', s.label]);
+      var style = s.style || 'terminal';
+      if (type === 'countdown' && style === 'badge') pairs.push(['style', 'badge']);
+      else if (type === 'year-progress' && (style === 'gradient' || style === 'minimal')) pairs.push(['style', style]);
+      if (type !== 'dayssince' && s.theme && s.theme !== 'dark') pairs.push(['theme', s.theme]);
+      if (type !== 'dayssince' && s.locale && s.locale !== 'en') pairs.push(['locale', s.locale]);
+      if (s.font && s.font !== 'mono') pairs.push(['font', s.font]);
+      [['color', s.color], ['accent2', s.accent2], ['bg', s.bg], ['border', s.border],
+       ['text', s.text], ['dim', s.dim], ['barBg', s.barBg]].forEach(function (pair) {
+        var v = String(pair[1] || '').replace(/^#/, '');
+        if (isHex(v)) pairs.push([pair[0], v.toLowerCase()]);
+      });
+      if (type === 'countdown' && style !== 'badge' && s.motionReduce) pairs.push(['motion', 'reduce']);
+      var q = pairs.map(function (p) { return p[0] + '=' + encodeURIComponent(p[1]); }).join('&');
+      return API_BASE + (q ? '?' + q : '');
+    }
+
+    function isValidDateString(v) {
+      var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || '');
+      if (!m) return false;
+      var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+      return d.getUTCFullYear() === +m[1] && d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3];
+    }
+
+    function isValidTimeZone(tz) {
+      if (!tz) return true;
+      try { new Intl.DateTimeFormat('en-US', { timeZone: tz }); return true; }
+      catch (e) { return false; }
+    }
+
+    function escapeHtmlAttr(v) {
+      return String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    var root = document.getElementById('builder');
+    if (!root) return;
+
+    function $(id) { return document.getElementById(id); }
+    var els = {
+      type: $('b-type'), period: $('b-period'), year: $('b-year'), date: $('b-date'),
+      label: $('b-label'), style: $('b-style'), theme: $('b-theme'), locale: $('b-locale'),
+      tz: $('b-tz'), font: $('b-font'), motion: $('b-motion'),
+      color: $('b-color'), accent2: $('b-accent2'), bg: $('b-bg'), border: $('b-border'),
+      text: $('b-text'), dim: $('b-dim'), barBg: $('b-barBg'),
+      preview: $('builder-preview'), url: $('builder-url'),
+      outMarkdown: $('out-markdown'), outHtml: $('out-html'), outUrl: $('out-url'),
+      copyStatus: $('copy-status'),
+      dateHint: $('date-hint'), tzHint: $('tz-hint'), styleHint: $('style-hint'),
+    };
+    var fields = {
+      period: $('f-period'), year: $('f-year'), date: $('f-date'), tz: $('f-tz'),
+      style: $('f-style'), theme: $('f-theme'), locale: $('f-locale'), motion: $('f-motion'),
+    };
+    els.year.placeholder = 'current year (' + new Date().getUTCFullYear() + ')';
+
+    function readState() {
+      return {
+        type: els.type.value, period: els.period.value, year: els.year.value,
+        date: els.date.value, label: els.label.value.trim(),
+        style: els.style.value, theme: els.theme.value, locale: els.locale.value,
+        tz: els.tz.value.trim(), font: els.font.value, motionReduce: els.motion.checked,
+        color: els.color.value.trim(), accent2: els.accent2.value.trim(),
+        bg: els.bg.value.trim(), border: els.border.value.trim(),
+        text: els.text.value.trim(), dim: els.dim.value.trim(), barBg: els.barBg.value.trim(),
+      };
+    }
+
+    function show(el, visible) { el.hidden = !visible; }
+    function setHint(el, msg) { el.textContent = msg || ''; el.hidden = !msg; }
+
+    function updateVisibility(state) {
+      var isProgress = state.type === 'year-progress';
+      var isCountdown = state.type === 'countdown';
+      var isDaysSince = state.type === 'dayssince';
+      // A badge style only exists for countdowns; don't leave it selected
+      // (hidden) when the user switches to another type.
+      if (!isCountdown && state.style === 'badge') { els.style.value = 'terminal'; state.style = 'terminal'; }
+      var badgeOption = els.style.querySelector('option[value="badge"]');
+      if (badgeOption) badgeOption.hidden = !isCountdown;
+      show(fields.period, isProgress);
+      show(fields.year, isProgress && state.period === 'year');
+      show(fields.date, !isProgress);
+      show(fields.tz, !isProgress);
+      show(fields.style, !isDaysSince);
+      show(fields.theme, !isDaysSince);
+      show(fields.locale, !isDaysSince && !(isCountdown && state.style === 'badge'));
+      show(fields.motion, isCountdown && state.style !== 'badge');
+      setHint(els.styleHint, isCountdown && (state.style === 'gradient' || state.style === 'minimal')
+        ? 'Only \u201cBadge\u201d changes the countdown layout \u2014 terminal, gradient, and minimal all render the same countdown card.'
+        : '');
+      if (!isProgress) {
+        setHint(els.dateHint, !state.date
+          ? 'Add a date (YYYY-MM-DD) \u2014 without one the API renders an error card.'
+          : (!isValidDateString(state.date) ? 'That date doesn\u2019t look valid \u2014 use YYYY-MM-DD.' : ''));
+        setHint(els.tzHint, state.tz && !isValidTimeZone(state.tz)
+          ? 'Unrecognized IANA time zone \u2014 the API returns a 400 for this.'
+          : '');
+      } else {
+        setHint(els.dateHint, '');
+        setHint(els.tzHint, '');
+      }
+    }
+
+    var outputs = { markdown: '', html: '', url: '' };
+
+    function update() {
+      var state = readState();
+      updateVisibility(state);
+      state = readState(); // re-read: visibility may have reset the style
+      var url = buildBadgeUrl(state);
+      var alt = state.label || (state.type === 'year-progress' ? 'Year Progress' : (state.date || 'Badge'));
+      els.preview.src = url;
+      els.preview.alt = alt;
+      els.url.textContent = url;
+      outputs.markdown = '![' + alt.replace(/\]/g, '\\]') + '](' + url + ')';
+      outputs.html = '<img src="' + escapeHtmlAttr(url) + '" alt="' + escapeHtmlAttr(alt) + '">';
+      outputs.url = url;
+      els.outMarkdown.textContent = outputs.markdown;
+      els.outHtml.textContent = outputs.html;
+      els.outUrl.textContent = outputs.url;
+    }
+
+    function applyPreset(name) {
+      var p = PRESETS[name];
+      if (!p) return;
+      els.type.value = p.type; els.period.value = p.period; els.year.value = p.year;
+      els.date.value = p.date; els.label.value = p.label; els.style.value = p.style;
+      els.theme.value = p.theme; els.locale.value = p.locale; els.tz.value = p.tz;
+      els.font.value = p.font; els.motion.checked = p.motionReduce;
+      els.color.value = p.color; els.accent2.value = p.accent2; els.bg.value = p.bg;
+      els.border.value = p.border; els.text.value = p.text; els.dim.value = p.dim;
+      els.barBg.value = p.barBg;
+      update();
+    }
+
+    function flashCopied(btn) {
+      var orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      btn.disabled = true;
+      els.copyStatus.textContent = 'Copied to clipboard.';
+      setTimeout(function () {
+        btn.textContent = orig;
+        btn.disabled = false;
+        els.copyStatus.textContent = '';
+      }, 1500);
+    }
+
+    function fallbackCopy(text, btn) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); flashCopied(btn); }
+      catch (e) { els.copyStatus.textContent = 'Copy failed \u2014 select the text manually.'; }
+      document.body.removeChild(ta);
+    }
+
+    function copyText(text, btn) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          function () { flashCopied(btn); },
+          function () { fallbackCopy(text, btn); }
+        );
+      } else {
+        fallbackCopy(text, btn);
+      }
+    }
+
+    root.addEventListener('input', update);
+    root.addEventListener('change', update);
+    root.querySelectorAll('[data-preset]').forEach(function (btn) {
+      btn.addEventListener('click', function () { applyPreset(btn.getAttribute('data-preset')); });
+    });
+    var resetBtn = root.querySelector('[data-action="reset"]');
+    if (resetBtn) resetBtn.addEventListener('click', function () { applyPreset('year'); });
+    root.querySelectorAll('[data-copy]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        copyText(outputs[btn.getAttribute('data-copy')] || '', btn);
+      });
+    });
+
+    update();
+    window.awesometimeBuilder = { buildBadgeUrl: buildBadgeUrl, PRESETS: PRESETS, API_BASE: API_BASE };
   })();
 </script>
 </body>

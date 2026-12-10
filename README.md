@@ -15,6 +15,10 @@ No install, no build step — drop an image URL in your README and it renders li
 
 ![Year Progress](https://awesometime.vercel.app/api)
 
+## Build your badge
+
+No need to hand-write the URL — use the interactive builder at <https://awesometime.vercel.app/#builder>. Pick the type, style, theme, locale, and colors, see a live preview, and copy the Markdown, HTML, or plain URL.
+
 ## Where people actually use this
 
 Any of these is just the image URL dropped somewhere that renders Markdown or plain `<img>` — no account, no build step, no JS.
